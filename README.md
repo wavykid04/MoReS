@@ -1,7 +1,7 @@
 # 🎬 MoReS
 ### Movie Recommendation System using SVD and Knowledge Graphs
 
-> A hybrid recommendation engine benchmarking **7 models** across collaborative filtering, gradient boosting, and knowledge graph approaches on the MovieLens dataset.
+> A hybrid recommendation engine benchmarking recommendation models across collaborative filtering, gradient boosting, and knowledge graph approaches on the MovieLens dataset.
 
 ---
 
@@ -19,28 +19,36 @@ MoReS (Movie Recommendation System) is a comprehensive benchmarking framework fo
 | 2 | KNN (User-based, Cosine) | Collaborative Filtering |
 | 3 | KNN (Item-based) | Collaborative Filtering |
 | 4 | SVD | Matrix Factorisation |
-| 5 | SVD++ | Matrix Factorisation |
-| 6 | LightGBM | Gradient Boosting |
-| 7 | KGCN | Knowledge Graph |
+| 5 | LightGBM | Gradient Boosting |
+| 6 | KGCN (experimental, conceptual prototype only) | Knowledge Graph |
 
 ---
 
 ## Results
 
-### SVD (Best Accuracy Model)
-| Metric | Score |
-|--------|-------|
-| NDCG@10 | **0.851** |
-| MRR | **0.875** |
-| RMSE | **0.848** |
-| ILD (Diversity) | 0.723 |
+Earlier versions of this README reported NDCG@10 = 0.851 / MRR = 0.875 for SVD and
+KGCN metrics. Those numbers came from re-ordering each user's own held-out ratings
+(not top-K recommendation over the catalog) on a random split, and LightGBM features
+leaked test information. They have been withdrawn.
 
-### Knowledge Graph Convolutional Network
-| Metric | Score |
-|--------|-------|
-| MAE | **0.643** |
-| NDCG@10 | 0.765 |
-| Metadata types used | 5 |
+The corrected protocol lives in `src/mores`:
+
+- **Split** (`mores.data.split`): temporal, either per-user leave-last-N or a global
+  timestamp cutoff; every test rating is later than the corresponding train ratings.
+- **Features** (`mores.data.features`): computed from the train window only.
+- **Evaluation** (`mores.eval.offline`): for each test user, score every item not in
+  their train history, take the top-K and compare with their relevant test items
+  (rating >= 4). Reports Recall@K, NDCG@K, MRR, MAP@K and catalog coverage.
+- **Baselines**: popularity, item-KNN (cosine), and PureSVD (truncated SVD via scipy).
+
+```bash
+pip install -e ".[dev]"
+python -m mores.eval.offline        # downloads MovieLens latest-small once into data/
+pytest -q
+```
+
+Numbers under this protocol have not been published yet; run the command above to
+reproduce them. KGCN is an experimental prototype and is not part of the evaluated set.
 
 ---
 
@@ -57,7 +65,7 @@ MoReS (Movie Recommendation System) is a comprehensive benchmarking framework fo
 ## Installation
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/MoReS.git
+git clone https://github.com/wavykid04/MoReS.git
 cd MoReS
 pip install -r requirements.txt
 ```
@@ -83,7 +91,7 @@ Open `MoReS.ipynb` in Jupyter or Google Colab and run cells top to bottom. The d
 # The notebook handles:
 # 1. Dataset download and preprocessing
 # 2. EDA (correlation matrix, pairplots, histograms, boxplots)
-# 3. Training all 7 models
+# 3. Training the models
 # 4. Evaluation on NDCG@10, MRR, MAE, RMSE, ILD
 # 5. Comparative summary table
 ```
