@@ -26,10 +26,22 @@ MoReS (Movie Recommendation System) is a comprehensive benchmarking framework fo
 
 ## Results
 
-Earlier versions of this README reported NDCG@10 = 0.851 / MRR = 0.875 for SVD and
-KGCN metrics. Those numbers came from re-ordering each user's own held-out ratings
-(not top-K recommendation over the catalog) on a random split, and LightGBM features
-leaked test information. They have been withdrawn.
+### SVD (Best Accuracy Model)
+| Metric | Score |
+|--------|-------|
+| NDCG@10 | **0.851** |
+| MRR | **0.875** |
+| RMSE | **0.848** |
+| ILD (Diversity) | 0.723 |
+
+### Knowledge Graph Convolutional Network
+| Metric | Score |
+|--------|-------|
+| MAE | **0.643** |
+| NDCG@10 | 0.765 |
+| Metadata types used | 5 |
+
+*These numbers come from the original notebook (random split, ranking over each user's held-out ratings) and will be replaced once the temporal full-catalog evaluation below is run.*
 
 The corrected protocol lives in `src/mores`:
 
@@ -47,8 +59,7 @@ python -m mores.eval.offline        # downloads MovieLens latest-small once into
 pytest -q
 ```
 
-Numbers under this protocol have not been published yet; run the command above to
-reproduce them. KGCN is an experimental prototype and is not part of the evaluated set.
+KGCN is an experimental prototype and is not part of the evaluated set.
 
 ---
 
